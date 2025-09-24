@@ -1,3 +1,7 @@
+# RAG Chat - MVP
+
+Cíl: AI chat s RAG (Azure OpenAI + Azure AI Search), Streamlit UI, Docker, deploy do Azure App Service.
+
 # Introduction 
 TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
 
