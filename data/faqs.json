@@ -1,0 +1,12 @@
+[
+  {
+    "id": "1",
+    "question": "What is Azure?",
+    "answer": "Azure is Microsoft's cloud computing platform with services like compute, databases, and AI."
+  },
+  {
+    "id": "2",
+    "question": "What is RAG?",
+    "answer": "Retrieval-Augmented Generation combines document search with AI generation for better answers."
+  }
+]
