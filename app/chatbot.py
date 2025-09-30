@@ -5,6 +5,9 @@ from azure.core.credentials import AzureKeyCredential
 from dotenv import load_dotenv
 import os
 
+from bson.objectid import ObjectId
+from db import save_conversation
+
 load_dotenv()
 
 endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
@@ -56,6 +59,15 @@ if prompt := st.chat_input("Zeptej se..."):
             ],
         )
         answer = response.choices[0].message.content
+        save_conversation(prompt, answer)
+
+        col1, col2 = st.columns(2)
+        if col1.button("👍 Užitečné"):
+            save_conversation(prompt, answer, feedback="positive")
+        if col2.button("👎 Nepřesné"):
+            save_conversation(prompt, answer, feedback="negative")
+
+        
 
     st.session_state["messages"].append({"role": "assistant", "content": answer})
     st.chat_message("assistant").write(answer)
