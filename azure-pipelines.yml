@@ -2,6 +2,8 @@
 # Build and push an image to Azure Container Registry
 # https://docs.microsoft.com/azure/devops/pipelines/languages/docker
 
+
+
 trigger:
 - main
 
@@ -26,7 +28,7 @@ stages:
   - job: Build
     displayName: Build
     pool:
-      vmImage: $(vmImageName)
+      name: Default  # => běží na tvém self-hosted agentu
     steps:
     - task: Docker@2
       displayName: Build and push an image to container registry
@@ -38,32 +40,23 @@ stages:
         tags: |
           $(tag)
 
-trigger:
-- main
+    steps:
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '$(pythonVersion)'
+      displayName: 'Use Python $(pythonVersion)'
 
-pool:
-  name: Default  # => běží na tvém self-hosted agentu
+    - script: |
+        python -m venv .venv
+        .venv\Scripts\activate
+        pip install -r requirements.txt
+      displayName: 'Install dependencies'
 
-variables:
-  pythonVersion: '3.11'
+    - script: |
+        .venv\Scripts\activate
+        pytest tests/
+      displayName: 'Run tests'
 
-steps:
-- task: UsePythonVersion@0
-  inputs:
-    versionSpec: '$(pythonVersion)'
-  displayName: 'Use Python $(pythonVersion)'
-
-- script: |
-    python -m venv .venv
-    .venv\Scripts\activate
-    pip install -r requirements.txt
-  displayName: 'Install dependencies'
-
-- script: |
-    .venv\Scripts\activate
-    pytest tests/
-  displayName: 'Run tests'
-
-- script: |
-    echo "Build completed successfully!"
-  displayName: 'Build complete'
+    - script: |
+        echo "Build completed successfully!"
+      displayName: 'Build complete'
