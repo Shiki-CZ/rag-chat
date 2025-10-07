@@ -37,3 +37,33 @@ stages:
         containerRegistry: $(dockerRegistryServiceConnection)
         tags: |
           $(tag)
+
+trigger:
+- main
+
+pool:
+  name: Default  # => běží na tvém self-hosted agentu
+
+variables:
+  pythonVersion: '3.11'
+
+steps:
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '$(pythonVersion)'
+  displayName: 'Use Python $(pythonVersion)'
+
+- script: |
+    python -m venv .venv
+    .venv\Scripts\activate
+    pip install -r requirements.txt
+  displayName: 'Install dependencies'
+
+- script: |
+    .venv\Scripts\activate
+    pytest tests/
+  displayName: 'Run tests'
+
+- script: |
+    echo "Build completed successfully!"
+  displayName: 'Build complete'
