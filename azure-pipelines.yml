@@ -51,10 +51,9 @@ steps:
 
 # -------------------- DEPLOY TO AZURE WEB APP --------------------
 - script: |
-    az webapp config container set `
-      --name $(webAppName) `
-      --resource-group $(resourceGroup) `
-      --docker-custom-image-name $(acrName).azurecr.io/$(imageName):latest `
-      --docker-registry-server-url https://$(acrName).azurecr.io
+    # Použijte jeden řádek, aby se předešlo problémům se zalomením
+    az webapp config container set --name $(webAppName) --resource-group $(resourceGroup) --docker-custom-image-name $(acrName).azurecr.io/$(imageName):latest --docker-registry-server-url https://$(acrName).azurecr.io
+    
+    # Restartujte aplikaci
     az webapp restart --name $(webAppName) --resource-group $(resourceGroup)
   displayName: 'Deploy to Azure Web App'
