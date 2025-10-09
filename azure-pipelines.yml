@@ -1,40 +1,60 @@
 trigger:
 - main
 
-resources:
-- repo: self
+pool:
+  name: Default  # používá tvého lokálního self-hosted agenta
 
 variables:
-  # Container registry service connection established during pipeline creation
-  dockerRegistryServiceConnection: 'a41236ba-3ed3-47a8-bff2-8e351917574e'
-  imageRepository: 'ragchat'
-  containerRegistry: 'ragacrdev.azurecr.io'
-  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
-  tag: '$(Build.BuildId)'
+  pythonVersion: '3.11'
+  imageName: 'rag-chat'
+  acrName: 'ragacrdev'  # změň pokud máš jiné ACR jméno
+  webAppName: 'rag-chat-web'
+  resourceGroup: 'rg-rag-dev'
 
-# vmImageName se nepoužívá, protože používáte self-hosted agent
-# vmImageName: 'ubuntu-latest' 
+steps:
+# -------------------- SETUP --------------------
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '$(pythonVersion)'
+  displayName: 'Use Python $(pythonVersion)'
 
-stages:
-- stage: Build
-  displayName: Build and push stage
-  jobs:
-  - job: BuildAndPush
-    displayName: Docker Build and Push
-    pool:
-      # Jméno vašeho Agent Poolu, který obsahuje self-hosted agenta
-      name: Default 
-      # Zde můžete přidat 'demands' pro zajištění specifických schopností agenta, např. 'demands: docker'
+# -------------------- INSTALL --------------------
+- script: |
+    python -m venv .venv
+    call .venv\Scripts\activate
+    pip install --upgrade pip
+    pip install -r requirements.txt
+  displayName: 'Install dependencies'
 
-    steps:
-    - task: Docker@2
-      displayName: Build and push an image to container registry
-      inputs:
-        # Použijte 'buildAndPush' pro provedení obou akcí jedním taskem
-        command: buildAndPush 
-        repository: $(imageRepository)
-        dockerfile: $(dockerfilePath)
-        containerRegistry: $(dockerRegistryServiceConnection)
-        tags: |
-          $(tag)
-          latest # Doporučeno přidat tag 'latest'
+# -------------------- TEST --------------------
+- script: |
+    call .venv\Scripts\activate
+    pytest tests/ --disable-warnings
+  displayName: 'Run tests'
+
+# -------------------- BUILD DOCKER IMAGE --------------------
+- script: |
+    docker build -t $(acrName).azurecr.io/$(imageName):$(Build.BuildId) .
+  displayName: 'Build Docker image'
+
+# -------------------- LOGIN TO ACR --------------------
+- script: |
+    az acr login --name $(acrName)
+  displayName: 'Login to Azure Container Registry'
+
+# -------------------- PUSH IMAGE --------------------
+- script: |
+    docker push $(acrName).azurecr.io/$(imageName):$(Build.BuildId)
+    docker tag $(acrName).azurecr.io/$(imageName):$(Build.BuildId) $(acrName).azurecr.io/$(imageName):latest
+    docker push $(acrName).azurecr.io/$(imageName):latest
+  displayName: 'Push image to ACR'
+
+# -------------------- DEPLOY TO AZURE WEB APP --------------------
+- script: |
+    az webapp config container set `
+      --name $(webAppName) `
+      --resource-group $(resourceGroup) `
+      --docker-custom-image-name $(acrName).azurecr.io/$(imageName):latest `
+      --docker-registry-server-url https://$(acrName).azurecr.io
+    az webapp restart --name $(webAppName) --resource-group $(resourceGroup)
+  displayName: 'Deploy to Azure Web App'
