@@ -12,10 +12,11 @@ variables:
   resourceGroup: 'rg-rag-dev'
 
 steps:
-# -------------------- SETUP --------------------
+# -------------------- VERIFY PYTHON --------------------
 - script: |
     python --version
-  displayName: 'Verify local Python'
+    pip --version
+  displayName: 'Verify Python availability'
 
 # -------------------- INSTALL --------------------
 - script: |
