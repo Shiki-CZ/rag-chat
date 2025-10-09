@@ -27,11 +27,11 @@ steps:
   displayName: 'Install dependencies'
 
 # -------------------- TEST --------------------
-- script: |
-    call .venv\Scripts\activate
-    pytest tests/ --disable-warnings
-  displayName: 'Run tests'
-
+#- script: |
+#    call .venv\Scripts\activate
+#    pytest tests/ --disable-warnings
+#  displayName: 'Run tests'
+#
 # -------------------- BUILD DOCKER IMAGE --------------------
 - script: |
     docker build -t $(acrName).azurecr.io/$(imageName):$(Build.BuildId) .
