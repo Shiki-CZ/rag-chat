@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 import os
 
 from bson.objectid import ObjectId
-from db import save_conversation
+from backend.db import save_conversation
 
 load_dotenv()
 
@@ -35,7 +35,7 @@ def search_knowledge(query: str) -> str:
     context = "\n".join([r["answer"] for r in results])
     return context
 
-st.title("💬 Chatbot – Azure OpenAI")
+st.title("💬 Chatbot – Azure OpenAI with RAG")
 
 if "messages" not in st.session_state:
     st.session_state["messages"] = []
