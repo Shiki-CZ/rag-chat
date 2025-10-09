@@ -9,7 +9,7 @@ variables:
   imageName: 'rag-chat'
   acrName: 'ragacrdev'  # změň pokud máš jiné ACR jméno
   webAppName: 'rag-chat-web'
-  resourceGroup: 'rg-rag-dev'
+  resourceGroup: 'rag-app'
 
 steps:
 # -------------------- VERIFY PYTHON --------------------
@@ -52,7 +52,8 @@ steps:
 # -------------------- DEPLOY TO AZURE WEB APP --------------------
 - script: |
     # Použijte jeden řádek, aby se předešlo problémům se zalomením
-    az webapp config container set --name $(webAppName) --resource-group $(resourceGroup) --docker-custom-image-name $(acrName).azurecr.io/$(imageName):latest --docker-registry-server-url https://$(acrName).azurecr.io
+    az acr update -n ragacrdev --admin-enabled true
+    az webapp config container set --name $(webAppName) --resource-group $(resourceGroup) --container-image-name $(acrName).azurecr.io/$(imageName):latest --container-registry-url https://$(acrName).azurecr.io
     
     # Restartujte aplikaci
     az webapp restart --name $(webAppName) --resource-group $(resourceGroup)
