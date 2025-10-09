@@ -13,10 +13,9 @@ variables:
 
 steps:
 # -------------------- SETUP --------------------
-- task: UsePythonVersion@0
-  inputs:
-    versionSpec: '$(pythonVersion)'
-  displayName: 'Use Python $(pythonVersion)'
+- script: |
+    python --version
+  displayName: 'Verify local Python'
 
 # -------------------- INSTALL --------------------
 - script: |
