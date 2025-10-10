@@ -1,46 +1,59 @@
+import os
 import streamlit as st
 import requests
 
-API_URL = "http://localhost:8000"
+BACKEND_URL = os.getenv("BACKEND_URL", "https://rg-rag-dev-gwc6gqctf8egcsaw.westeurope-01.azurewebsites.net")
 
-# Check if user is logged in
-if "token" not in st.session_state:
-    # Show login sidebar only if not logged in
-    st.sidebar.header("Přihlášení")
-    user = st.sidebar.text_input("Uživatel")
-    pwd = st.sidebar.text_input("Heslo", type="password")
-    
-    if st.sidebar.button("Přihlásit"):
-        r = requests.post(f"{API_URL}/login", json={"username": user, "password": pwd})
-        if r.status_code == 200:
-            st.session_state["token"] = r.json()["access_token"]
-            st.session_state["username"] = user  # Store username
-            st.sidebar.success("✅ Přihlášeno")
-            st.rerun()  # Refresh the page to hide login form
-        else:
-            st.sidebar.error("❌ Chyba přihlášení")
-else:
-    st.sidebar.header(f"Přihlášen jako:  {st.session_state.get('username', 'Neznámý')}")
-    # Show logout option if logged in
-    if st.sidebar.button("Odhlásit"):
-        del st.session_state["token"]
-        if "username" in st.session_state:
-            del st.session_state["username"]
-        st.rerun()  # Refresh the page to show login form again
+st.set_page_config(page_title="RAG Chat", page_icon="💬", layout="centered")
+st.title("💬 RAG Chat (Azure)")
 
-st.title("💬 RAG Chat (Frontend)")
-    
-# Only show chat interface if logged in
-if "token" in st.session_state:
-    user_input = st.text_input("Tvůj dotaz:")
+if "history" not in st.session_state:
+    st.session_state.history = []
+if "last_interaction_id" not in st.session_state:
+    st.session_state.last_interaction_id = None
 
-    if st.button("Odeslat"):
-        with st.spinner("Zpracovávám..."):
-            headers = {"Authorization": f"Bearer {st.session_state['token']}"}
-            response = requests.post(f"{API_URL}/ask", json={"question": user_input}, headers=headers)
-            if response.status_code == 200:
-                st.success(response.json()["answer"])
-            else:
-                st.error("Chyba při volání API.")
-else:
-    st.info("Prosím, přihlaste se pro použití chatu.")
+q = st.text_input("Zeptej se:", placeholder="Např. Jak funguje Azure AI Search?")
+if st.button("Odeslat", type="primary"):
+    if q.strip():
+        with st.spinner("Dotazuji se…"):
+            try:
+                r = requests.post(f"{BACKEND_URL}/ask", json={"question": q}, timeout=60)
+                r.raise_for_status()
+                data = r.json()
+                st.session_state.history.append(("Ty", q))
+                st.session_state.history.append(("Asistent", data["answer"]))
+                st.session_state.last_interaction_id = data["interaction_id"]
+            except Exception as e:
+                st.error(f"Chyba: {e}")
+
+st.divider()
+st.subheader("Konverzace")
+for who, msg in st.session_state.history:
+    st.markdown(f"**{who}:** {msg}")
+
+st.divider()
+st.subheader("Feedback na poslední odpověď")
+col1, col2 = st.columns(2)
+with col1:
+    rating = st.slider("Hodnocení", 1, 5, 5)
+with col2:
+    comment = st.text_input("Komentář (volitelné)")
+
+if st.button("Odeslat feedback"):
+    if st.session_state.last_interaction_id:
+        try:
+            r = requests.post(
+                f"{BACKEND_URL}/feedback",
+                json={
+                    "interaction_id": st.session_state.last_interaction_id,
+                    "rating": rating,
+                    "comment": comment or None,
+                },
+                timeout=30
+            )
+            r.raise_for_status()
+            st.success("Díky! Uloženo.")
+        except Exception as e:
+            st.error(f"Chyba: {e}")
+    else:
+        st.warning("Nejdřív polož otázku, ať máme co hodnotit.")

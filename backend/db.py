@@ -1,24 +1,33 @@
-import os
+from datetime import datetime
+from typing import Optional, Dict, Any
 from pymongo import MongoClient
-from dotenv import load_dotenv
+from .config import settings
 
-load_dotenv()
+_cfg = settings()
+_client = MongoClient(_cfg["MONGODB_URI"])
+_db = _client[_cfg["MONGODB_DB"]]
+_coll = _db[_cfg["MONGODB_COLLECTION"]]
 
-uri = os.getenv("MONGODB_URI")
-db_name = os.getenv("MONGODB_DB")
-collection_name = os.getenv("MONGODB_COLLECTION")
-
-client = MongoClient(uri)
-db = client[db_name]
-collection = db[collection_name]
-
-def save_conversation(user_input: str, answer: str, feedback: str = None):
+def save_interaction(user_question: str, answer: str, retrieved_docs: list[dict]) -> str:
     doc = {
-        "user_input": user_input,
+        "type": "interaction",
+        "question": user_question,
         "answer": answer,
-        "feedback": feedback
+        "retrieved_docs": retrieved_docs,
+        "created_at": datetime.utcnow(),
     }
-    collection.insert_one(doc)
+    res = _coll.insert_one(doc)
+    return str(res.inserted_id)
 
-def update_feedback(doc_id, feedback: str):
-    collection.update_one({"_id": doc_id}, {"$set": {"feedback": feedback}})
+def save_feedback(interaction_id: str, rating: Optional[int], comment: Optional[str]):
+    fb = {
+        "type": "feedback",
+        "interaction_id": interaction_id,
+        "rating": rating,
+        "comment": comment,
+        "created_at": datetime.utcnow(),
+    }
+    _coll.insert_one(fb)
+
+def healthcheck() -> Dict[str, Any]:
+    return {"ok": _db.command("ping")["ok"] == 1}

@@ -34,8 +34,9 @@ steps:
 #
 # -------------------- BUILD DOCKER IMAGE --------------------
 - script: |
-    docker build -t $(acrName).azurecr.io/$(imageName):$(Build.BuildId) .
-  displayName: 'Build Docker image'
+    docker pull $(acrName).azurecr.io/$(imageName):latest || echo "No previous image"
+    docker build --cache-from $(acrName).azurecr.io/$(imageName):latest -t $(acrName).azurecr.io/$(imageName):$(Build.BuildId) .
+  displayName: 'Build Docker image with cache'
 
 # -------------------- LOGIN TO ACR --------------------
 - script: |
