@@ -10,6 +10,7 @@ variables:
   ACR_NAME: ragacrdev
   IMAGE_NAME: rag-frontend
   WEBAPP_NAME: rag-frontend-app
+  RESOURCE_GROUP: rag-app
 
 steps:
 - task: AzureCLI@2
@@ -18,16 +19,20 @@ steps:
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
-      echo "Logging in to ACR..."
+      echo "🔹 Přihlašuji se do ACR..."
       az acr login --name $ACR_NAME
 
-      echo "Building and pushing image..."
+      echo "🔹 Build Docker image..."
       docker build -t $ACR_NAME.azurecr.io/$IMAGE_NAME:$(Build.BuildId) .
+
+      echo "🔹 Push do ACR..."
       docker push $ACR_NAME.azurecr.io/$IMAGE_NAME:$(Build.BuildId)
 
-      echo "Updating Web App to new image..."
+      echo "🔹 Nasazuji nový image do Web App..."
       az webapp config container set \
         --name $WEBAPP_NAME \
-        --resource-group <rag-app> \
+        --resource-group $RESOURCE_GROUP \
         --docker-custom-image-name $ACR_NAME.azurecr.io/$IMAGE_NAME:$(Build.BuildId) \
         --docker-registry-server-url https://$ACR_NAME.azurecr.io
+
+      echo "✅ Nasazení frontendu dokončeno!"
