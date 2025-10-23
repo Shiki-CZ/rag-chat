@@ -3,8 +3,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 
-from .rag import retrieve, generate_answer
-from .db import save_interaction, save_feedback, healthcheck
+from rag import retrieve, generate_answer
+from db import save_interaction, save_feedback, healthcheck
 
 app = FastAPI(title="RAG Chat Backend")
 

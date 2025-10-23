@@ -1,31 +1,27 @@
-# backend/config.py
 import os
 from functools import lru_cache
 from azure.identity import DefaultAzureCredential, AzureCliCredential
 from azure.keyvault.secrets import SecretClient
+from dotenv import load_dotenv
 
-KV_ENV = "AZURE_KEY_VAULT_URI"
+load_dotenv()  # načte .env při lokálním vývoji
 
-def _credential():
-    # Lokálně preferuj Azure CLI, v Azure použij Managed Identity (DefaultAzureCredential)
-    if os.getenv("RUNNING_IN_PRODUCTION") == "1":
-        return DefaultAzureCredential()
-    try:
-        return AzureCliCredential()
-    except Exception:
-        return DefaultAzureCredential()
-
-@lru_cache(maxsize=1)
-def get_secret_client() -> SecretClient:
-    kv_uri = os.getenv(KV_ENV)
+def get_secret_client():
+    kv_uri = os.getenv("AZURE_KEY_VAULT_URI")
     if not kv_uri:
-        raise RuntimeError(f"{KV_ENV} not set")
-    return SecretClient(vault_url=kv_uri, credential=_credential())
+        raise ValueError("Missing AZURE_KEY_VAULT_URI environment variable")
 
-def get_secret(name: str) -> str:
-    return get_secret_client().get_secret(name).value
+    credential = DefaultAzureCredential(exclude_cli_credential=True)
+    return SecretClient(vault_url=kv_uri, credential=credential)
 
-@lru_cache(maxsize=1)
+def get_secret(name: str):
+    try:
+        return get_secret_client().get_secret(name).value
+    except Exception as e:
+        # fallback pro lokální vývoj
+        print(f"[WARN] Could not fetch {name} from Key Vault ({e}), using .env value instead.")
+    return os.getenv(name)
+
 def settings():
     return {
         # Mongo
@@ -36,7 +32,7 @@ def settings():
         # Azure AI Search
         "SEARCH_ENDPOINT": get_secret("AZURE-SEARCH-ENDPOINT"),  # https://<name>.search.windows.net
         "SEARCH_KEY":      get_secret("AZURE-SEARCH-KEY"),
-        "SEARCH_INDEX":    get_secret("AZURE_SEARCH_INDEX"),     # např. "docs"
+        "SEARCH_INDEX":    get_secret("AZURE-SEARCH-INDEX"),
 
         # Azure OpenAI
         "AOAI_ENDPOINT":   get_secret("AZURE-OPENAI-ENDPOINT"),  # https://<name>.openai.azure.com/

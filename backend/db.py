@@ -1,12 +1,12 @@
 from datetime import datetime
 from typing import Optional, Dict, Any
 from pymongo import MongoClient
-from .config import settings
+from config import settings
 
 _cfg = settings()
-_client = MongoClient(_cfg["MONGODB_URI"])
-_db = _client[_cfg["MONGODB_DB"]]
-_coll = _db[_cfg["MONGODB_COLLECTION"]]
+_client = MongoClient("mongodb+srv://rag_user:strong_password@cluster0.2sqotml.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0") # _cfg["MONGODB_URI"]
+_db = _client["ragbot"] # _cfg["MONGODB_DB"]
+_coll = _db["conversations"] # _cfg["MONGODB_COLLECTION"]
 
 def save_interaction(user_question: str, answer: str, retrieved_docs: list[dict]) -> str:
     doc = {

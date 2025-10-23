@@ -1,11 +1,13 @@
 import os
 import streamlit as st
 import requests
+from dotenv import load_dotenv
 
-BACKEND_URL = os.getenv("BACKEND_URL", "https://rg-rag-dev-gwc6gqctf8egcsaw.westeurope-01.azurewebsites.net")
+load_dotenv()
 
+BACKEND_URL = os.getenv("BACKEND_URL")
 st.set_page_config(page_title="RAG Chat", page_icon="💬", layout="centered")
-st.title("💬 RAG Chat (Azure)")
+st.title("💬 RAG Chat")
 
 if "history" not in st.session_state:
     st.session_state.history = []
@@ -27,6 +29,7 @@ if st.button("Odeslat", type="primary"):
                 st.error(f"Chyba: {e}")
 
 st.divider()
+st.sidebar.info(f"📡 Backend URL: {BACKEND_URL}")
 st.subheader("Konverzace")
 for who, msg in st.session_state.history:
     st.markdown(f"**{who}:** {msg}")
