@@ -28,6 +28,6 @@ steps:
       echo "Updating Web App to new image..."
       az webapp config container set \
         --name $WEBAPP_NAME \
-        --resource-group <your-resource-group> \
+        --resource-group <rag-app> \
         --docker-custom-image-name $ACR_NAME.azurecr.io/$IMAGE_NAME:$(Build.BuildId) \
         --docker-registry-server-url https://$ACR_NAME.azurecr.io
