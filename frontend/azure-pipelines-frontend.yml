@@ -23,7 +23,7 @@ steps:
       az acr login --name $ACR_NAME
 
       echo "🔹 Build Docker image z podsložky rag-frontend..."
-      cd rag-frontend
+      cd frontend
       docker build -t $ACR_NAME.azurecr.io/$IMAGE_NAME:$(Build.BuildId) .
 
       echo "🔹 Push do ACR..."
