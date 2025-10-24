@@ -1,17 +1,18 @@
-# Backend Dockerfile
+# 1. Base image
 FROM python:3.11-slim
 
+# 2. Pracovní adresář
 WORKDIR /app
 
-# Kopíruj requirements a instaluj závislosti
+# 3. Instalace requirements
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Kopíruj kód backendu
+# 4. Kopíruj zbytek backendu
 COPY backend/ .
 
-# Exponuj port FastAPI
+# 5. Exponuj port (FastAPI / uvicorn)
 EXPOSE 8000
 
-# Spusť backend server
+# 6. Start příkaz
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
