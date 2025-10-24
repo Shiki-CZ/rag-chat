@@ -4,7 +4,7 @@ FROM python:3.11-slim
 WORKDIR /app
 
 # Kopíruj requirements z backendu (máš je jednotné)
-COPY backend/requirements.txt .
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Kopíruj frontend aplikaci
