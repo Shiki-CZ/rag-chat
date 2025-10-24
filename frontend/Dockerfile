@@ -8,7 +8,7 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Kopíruj frontend aplikaci
-COPY frontend/ .
+COPY . /app
 
 # Exponuj port Streamlit
 EXPOSE 8501
