@@ -5,7 +5,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-BACKEND_URL = os.getenv("BACKEND_URL")
+#BACKEND_URL = os.getenv("BACKEND_URL")
+BACKEND_URL = "https://rag-backend-app-eaeddbgegfgpdhbm.westeurope-01.azurewebsites.net"
 st.set_page_config(page_title="RAG Chat", page_icon="💬", layout="centered")
 st.title("💬 RAG Chat")
 
