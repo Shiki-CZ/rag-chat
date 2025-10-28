@@ -1,5 +1,6 @@
 import os
 from azure.monitor.opentelemetry import configure_azure_monitor
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
 conn_str = os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING")
 if conn_str:
@@ -16,6 +17,7 @@ from rag import retrieve, generate_answer
 from db import save_interaction, save_feedback, healthcheck
 
 app = FastAPI(title="RAG Chat Backend")
+FastAPIInstrumentor.instrument_app(app)
 
 app.add_middleware(
     CORSMiddleware,
