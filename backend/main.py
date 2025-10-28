@@ -1,11 +1,5 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from fastapi.middleware.cors import CORSMiddleware
-from azure.monitor.opentelemetry import configure_azure_monitor
 import os
-
-from rag import retrieve, generate_answer
-from db import save_interaction, save_feedback, healthcheck
+from azure.monitor.opentelemetry import configure_azure_monitor
 
 conn_str = os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING")
 if conn_str:
@@ -13,6 +7,13 @@ if conn_str:
     configure_azure_monitor(connection_string=conn_str)
 else:
     print("[WARN] Application Insights connection string not found.")
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
+
+from rag import retrieve, generate_answer
+from db import save_interaction, save_feedback, healthcheck
 
 app = FastAPI(title="RAG Chat Backend")
 
