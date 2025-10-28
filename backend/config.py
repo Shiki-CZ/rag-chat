@@ -4,7 +4,7 @@ from azure.identity import DefaultAzureCredential, AzureCliCredential
 from azure.keyvault.secrets import SecretClient
 from dotenv import load_dotenv
 
-load_dotenv()  # načte .env při lokálním vývoji
+load_dotenv()
 
 def get_secret_client():
     kv_uri = os.getenv("AZURE_KEY_VAULT_URI")
@@ -18,7 +18,6 @@ def get_secret(name: str):
     try:
         return get_secret_client().get_secret(name).value
     except Exception as e:
-        # fallback pro lokální vývoj
         print(f"[WARN] Could not fetch {name} from Key Vault ({e}), using .env value instead.")
     return os.getenv(name)
 
@@ -35,6 +34,7 @@ def settings():
         "SEARCH_INDEX":    get_secret("AZURE-SEARCH-INDEX"),
 
         # Azure OpenAI
+        "AOAI_API_VERSION":get_secret("AZURE-OPENAI-API-VERSION"),
         "AOAI_ENDPOINT":   get_secret("AZURE-OPENAI-ENDPOINT"),  # https://<name>.openai.azure.com/
         "AOAI_API_KEY":    get_secret("AZURE-OPENAI-KEY"),
         "AOAI_CHAT_DEPLOY":get_secret("AZURE-OPENAI-DEPLOYMENT"),   # např. gpt-4o-mini

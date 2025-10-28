@@ -1,16 +1,21 @@
-# backend/main.py
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
+from azure.monitor.opentelemetry import configure_azure_monitor
+import os
 
 from rag import retrieve, generate_answer
 from db import save_interaction, save_feedback, healthcheck
+
+conn_str = os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING")
+if conn_str:
+    configure_azure_monitor(connection_string=conn_str)
 
 app = FastAPI(title="RAG Chat Backend")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # pro produkci omez na FE host
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -25,7 +30,7 @@ class AskResponse(BaseModel):
 
 class FeedbackRequest(BaseModel):
     interaction_id: str
-    rating: int | None = None  # např. 1–5
+    rating: int | None = None 
     comment: str | None = None
 
 @app.get("/health")
@@ -38,11 +43,8 @@ def ask(req: AskRequest):
     q = req.question.strip()
     if not q:
         raise HTTPException(status_code=400, detail="Question is empty.")
-    # 1) RAG retrieve
     docs = retrieve(q, k=5)
-    # 2) Generate answer
     answer = generate_answer(q, docs)
-    # 3) Save to Mongo
     interaction_id = save_interaction(q, answer, docs)
     return AskResponse(interaction_id=interaction_id, answer=answer)
 
