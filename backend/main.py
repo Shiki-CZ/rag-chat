@@ -9,7 +9,10 @@ from db import save_interaction, save_feedback, healthcheck
 
 conn_str = os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING")
 if conn_str:
+    print("[INFO] Initializing Azure Monitor telemetry...")
     configure_azure_monitor(connection_string=conn_str)
+else:
+    print("[WARN] Application Insights connection string not found.")
 
 app = FastAPI(title="RAG Chat Backend")
 
